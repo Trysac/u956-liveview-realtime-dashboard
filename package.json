@@ -1,0 +1,9 @@
+{
+  "name": "trysac_liveview_realtime_dashboard",
+  "version": "0.1.0",
+  "description": "LiveView hook of the Hex package with the same name",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": "./priv/static/realtime_dashboard.js"
+}

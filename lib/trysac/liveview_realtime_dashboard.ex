@@ -10,6 +10,7 @@ defmodule Trysac.LiveviewRealtimeDashboard do
     * `Trysac.LiveviewRealtimeDashboard.Summary` - summary aggregate over a window.
     * `Trysac.LiveviewRealtimeDashboard.Frame` - coalesced update frame delivered to subscribers.
     * `Trysac.LiveviewRealtimeDashboard.Hub` - GenServer managing series windows, subscriptions, and flow control.
+    * `Trysac.LiveviewRealtimeDashboard.Live` - shows a hub in a Phoenix LiveView.
     * `Trysac.LiveviewRealtimeDashboard.Error` - library exception with machine-readable error codes.
   """
 

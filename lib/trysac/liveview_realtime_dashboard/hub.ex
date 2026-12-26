@@ -566,6 +566,7 @@ defmodule Trysac.LiveviewRealtimeDashboard.Hub do
 
   defp do_flush(state, now_ms) do
     new_max_ts = update_max_ts(state.max_ts, now_ms)
+    state = expire_windows(state, now_ms)
 
     {updated_subs, _cache} =
       Enum.reduce(state.subscribers, {%{}, %{}}, fn {ref, sub}, {subs_acc, summary_cache} ->
@@ -573,6 +574,23 @@ defmodule Trysac.LiveviewRealtimeDashboard.Hub do
       end)
 
     %{state | subscribers: updated_subs, max_ts: new_max_ts}
+  end
+
+  # Time alone changes a summary: a series that stops must reach its subscribers too.
+  defp expire_windows(state, now_ms) do
+    Enum.reduce(state.windows, state, fn {series, window}, acc ->
+      case Window.expire(window, now_ms) do
+        :unchanged ->
+          acc
+
+        {:changed, expired} ->
+          %{
+            acc
+            | windows: Map.put(acc.windows, series, expired),
+              subscribers: notify_matching_subscribers(acc.subscribers, series)
+          }
+      end
+    end)
   end
 
   defp flush_subscriber(sub, ref, state, now_ms, subs_acc, summary_cache) do

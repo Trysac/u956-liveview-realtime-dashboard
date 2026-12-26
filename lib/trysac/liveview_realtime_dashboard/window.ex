@@ -24,6 +24,7 @@ defmodule Trysac.LiveviewRealtimeDashboard.Window do
     :window_ms,
     :bucket_ms,
     buckets: %{},
+    oldest: nil,
     last: nil,
     last_ts: nil,
     max_ts: nil
@@ -33,6 +34,7 @@ defmodule Trysac.LiveviewRealtimeDashboard.Window do
           window_ms: pos_integer(),
           bucket_ms: pos_integer(),
           buckets: %{integer() => bucket()},
+          oldest: integer() | nil,
           last: number() | nil,
           last_ts: integer() | nil,
           max_ts: integer() | nil
@@ -173,6 +175,7 @@ defmodule Trysac.LiveviewRealtimeDashboard.Window do
     %__MODULE__{
       window
       | buckets: updated_buckets,
+        oldest: oldest(updated_buckets),
         last: new_last,
         last_ts: new_last_ts,
         max_ts: new_max_ts
@@ -231,6 +234,24 @@ defmodule Trysac.LiveviewRealtimeDashboard.Window do
   def bucket_start(ts_ms, bucket_ms) do
     Integer.floor_div(ts_ms, bucket_ms) * bucket_ms
   end
+
+  @doc """
+  Drops the buckets that are no longer active at `now_ms`.
+
+  Returns `:unchanged` when there are none, so its summary is the same as before.
+  """
+  @spec expire(t(), integer()) :: {:changed, t()} | :unchanged
+  def expire(%__MODULE__{oldest: oldest, window_ms: window_ms}, now_ms)
+      when oldest == nil or oldest + window_ms > now_ms do
+    :unchanged
+  end
+
+  def expire(%__MODULE__{} = window, now_ms) do
+    buckets = prune_buckets(window.buckets, window.window_ms, now_ms)
+    {:changed, %__MODULE__{window | buckets: buckets, oldest: oldest(buckets)}}
+  end
+
+  defp oldest(buckets), do: buckets |> Map.keys() |> Enum.min(fn -> nil end)
 
   defp prune_buckets(buckets, window_ms, ref_ts) do
     Map.reject(buckets, fn {b_start, _bucket} ->

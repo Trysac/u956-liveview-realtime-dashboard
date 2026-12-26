@@ -2,12 +2,12 @@
 
 ## Objective
 
-Real-time dashboard hub that folds metric updates into rolling bucketed windows and sends each subscriber one coalesced frame per tick, with acknowledgement-based flow control.
+Real-time dashboards for Phoenix LiveView: a hub folds metric updates into rolling windows and sends each page one frame per tick, and holds them back while its browser is slow.
 
 ## Scope
 
-- In-scope: `Window` aggregation structs, `Hub` GenServer flow control, `Frame` payload coalescing, `Text` normalization, and deterministic testing of throughput, flow control, and subscription pattern matching.
-- Out-of-scope: Phoenix, LiveView, and PubSub integration, distributed node clusters, persistence of history, calculating percentiles, authentication, and CLI interfaces.
+- In-scope: `Window` aggregation structs, `Hub` GenServer flow control, `Frame` payload coalescing, the LiveView integration since 2026-12-26, and deterministic testing of throughput, flow control, and subscription pattern matching.
+- Out-of-scope: PubSub integration, distributed node clusters, persistence of history, calculating percentiles, authentication, and CLI interfaces.
 
 ## Effort metrics
 

@@ -7,7 +7,7 @@ defmodule Trysac.LiveviewRealtimeDashboard.MixProject do
   @source_url "https://github.com/Trysac/u956-liveview-realtime-dashboard"
   # A sigil without interpolation, so any description text is literal.
   @description ~S"""
-  Real-time dashboard hub that folds metric updates into rolling bucketed windows and sends each subscriber one coalesced frame per tick, with acknowledgement-based flow control
+  Real-time dashboards for Phoenix LiveView: a hub folds metric updates into rolling windows and sends each page one frame per tick, and holds them back while its browser is slow
   """
 
   def project do
@@ -20,6 +20,8 @@ defmodule Trysac.LiveviewRealtimeDashboard.MixProject do
       source_url: @source_url,
       start_permanent: Mix.env() == :prod,
       deps: deps(),
+      # Loaded by test/test_helper.exs; it is not a test file.
+      test_ignore_filters: ["test/support/host_app.exs"],
       deps_path: work_path("deps"),
       build_path: work_path("_build"),
       # The tests gate (scripts/check.exs) reads the total and enforces the threshold; the report goes to a
@@ -54,14 +56,16 @@ defmodule Trysac.LiveviewRealtimeDashboard.MixProject do
     [
       licenses: ["MIT"],
       links: %{"Source" => @source_url, "Changelog" => "#{@source_url}/blob/main/CHANGELOG.md"},
-      files: ~w(lib mix.exs README.md CHANGELOG.md LICENSE)
+      files: ~w(lib priv package.json mix.exs README.md CHANGELOG.md LICENSE)
     ]
   end
 
   defp deps do
     [
+      {:phoenix_live_view, "~> 1.2"},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
+      {:lazy_html, "~> 0.1", only: [:dev, :test]},
       {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},
       {:stream_data, "~> 1.4", only: [:dev, :test]}
     ]
